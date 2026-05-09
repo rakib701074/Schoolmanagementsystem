@@ -9,20 +9,23 @@ class ParentModel extends Model
     protected $table = 'parents'; // safe side
 
     protected $fillable = [
-        'parent_code',
+        'user_id',
         'father_name',
         'mother_name',
-        'photo',
         'occupation',
-        'religion',
-        'email',
-        'phone',
         'address',
-        'admission_date',
     ];
 
-    public function student()
+    public function user()
     {
-        return $this->hasMany(Student::class);
+        return $this->belongsTo(User::class);
+    }
+
+    public function students()
+    {
+        return $this->hasMany(
+            Student::class,
+            'parent_id'
+        );
     }
 }

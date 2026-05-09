@@ -1,7 +1,7 @@
     <nav class="nxl-navigation">
         <div class="navbar-wrapper">
             <div class="m-header">
-                <a href="{{ route('admin') }}" class="b-brand">
+                <a href="{{ route('dashboard') }}" class="b-brand">
                     <!-- ========   change your logo hear   ============ -->
                     <img src="https://bestwpware.com/html/tf/duralux-demo/assets/images/logo-full.png" alt=""
                         class="logo logo-lg" />
@@ -22,7 +22,7 @@
                         </a>
                         <ul class="nxl-submenu">
                             <li class="nxl-item">
-                                <a href="{{ route('admin') }}" class="nxl-link">Admin</a>
+                                <a href="{{ route('dashboard') }}" class="nxl-link">Admin</a>
                             <li class="nxl-item">
                                 <a href="{{ route('students') }}" class="nxl-link">All Students</a>
                             </li>

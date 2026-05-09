@@ -59,22 +59,33 @@
             </div>
             <!--! [End] Header Left !-->
             <!--! [Start] Header Right !-->
+
             <div class="header-right ms-auto">
                 <div class="d-flex align-items-center">
                     <div class="dropdown nxl-h-item">
                         <a href="javascript:void(0);" data-bs-toggle="dropdown" role="button"
                             data-bs-auto-close="outside">
+
+                            
                             <img src="https://bestwpware.com/html/tf/duralux-demo/assets/images/avatar/1.png"
                                 alt="user-image" class="img-fluid user-avtar me-0" />
                         </a>
+
                         <div class="dropdown-menu dropdown-menu-end nxl-h-dropdown nxl-user-dropdown">
                             <div class="dropdown-header">
                                 <div class="d-flex align-items-center">
                                     <img src="https://bestwpware.com/html/tf/duralux-demo/assets/images/avatar/1.png"
                                         alt="user-image" class="img-fluid user-avtar" />
                                     <div>
-                                        <h6 class="text-dark mb-0">Alexandra Della <span
-                                                class="badge bg-soft-success text-success ms-1">PRO</span></h6>
+
+
+
+
+                                        <h6 class="text-dark mb-0">{{ Auth::user()->name }}
+                                            <span class="badge bg-soft-success text-success ms-1">PRO</span>
+                                        </h6>
+
+
                                         <span class="fs-12 fw-medium text-muted"><a
                                                 href="https://bestwpware.com/cdn-cgi/l/email-protection"
                                                 class="__cf_email__"
@@ -158,11 +169,26 @@
                                 <span>Account Settings</span>
                             </a>
                             <div class="dropdown-divider"></div>
-                            <a href="https://bestwpware.com/html/tf/duralux-demo/auth-login-minimal.html"
-                                class="dropdown-item">
-                                <i class="feather-log-out"></i>
-                                <span>Logout</span>
-                            </a>
+
+
+
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <a href=" route('logout')"
+                                    onclick="event.preventDefault();
+                                                this.closest('form').submit();";
+                                    class="dropdown-item">
+                                    <i class="feather-log-out"> <span>Logout</span>
+                                    </i></a>
+
+                            </form>
+
+
+
+
+
+
+
                         </div>
                     </div>
                 </div>

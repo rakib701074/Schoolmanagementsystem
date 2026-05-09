@@ -3,25 +3,37 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\SchoolClass;
 
 class Student extends Model
 {
     protected $fillable = [
-        'name',
+        'user_id',
         'parent_id',
+        'school_class_id',
+        'roll_number',
         'gender',
         'dob',
-        'email',
-        'phone',
-        'class',
-        'section',
         'photo',
         'admission_date',
-        'address'
+        'address',
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function parent()
     {
         return $this->belongsTo(ParentModel::class);
+    }
+
+    public function schoolClass()
+    {
+        return $this->belongsTo(
+            SchoolClass::class,
+            'school_class_id'
+        );
     }
 }

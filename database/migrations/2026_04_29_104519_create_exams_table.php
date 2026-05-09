@@ -12,12 +12,23 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('exams', function (Blueprint $table) {
+
             $table->id();
-            $table->foreignId('class_id')->constrained('classes')->onDelete('cascade');
-            $table->foreignId('subject_id')->constrained()->onDelete('cascade');
-            $table->foreignId('teacher_id')->constrained()->onDelete('cascade');
+
+            $table->foreignId('school_class_id')
+                ->constrained('school_classes')
+                ->cascadeOnDelete();
+
+            $table->foreignId('subject_id')
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->string('title');
+
             $table->date('exam_date');
-            $table->enum('status', ['upcoming', 'completed'])->default('upcoming');
+
+            $table->integer('total_marks')->default(100);
+
             $table->timestamps();
         });
     }

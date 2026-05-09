@@ -65,10 +65,10 @@
                             <tbody>
                                 @foreach ($students as $student)
                                     <tr>
-                                        <td>#{{ $student->id }}</td>
+                                        <td>{{ $student->id }}</td>
 
                                         <td class="d-flex align-items-center gap-2">
-                                            <img src="{{ $student->photo ? asset('storage/' . $student->photo) : 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png' }}"
+                                            <img src="{{ asset('storage/' . $student->photo) }}" width="100">
                                                 class="rounded-circle" style="width:45px;height:45px;object-fit:cover;">
                                             <span class="fw-semibold">{{ $student->name }}</span>
                                         </td>

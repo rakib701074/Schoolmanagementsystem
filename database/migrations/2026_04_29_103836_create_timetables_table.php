@@ -12,13 +12,34 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('timetables', function (Blueprint $table) {
+
             $table->id();
-            $table->foreignId('class_id')->constrained('classes')->onDelete('cascade');
-            $table->foreignId('subject_id')->constrained()->onDelete('cascade');
-            $table->foreignId('teacher_id')->constrained()->onDelete('cascade');
-            $table->string('day');
+
+            $table->foreignId('school_class_id')
+                ->constrained('school_classes')
+                ->cascadeOnDelete();
+
+            $table->foreignId('subject_id')
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->foreignId('teacher_id')
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->enum('day', [
+                'monday',
+                'tuesday',
+                'wednesday',
+                'thursday',
+                'friday',
+                'saturday'
+            ]);
+
             $table->time('start_time');
+
             $table->time('end_time');
+
             $table->timestamps();
         });
     }

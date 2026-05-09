@@ -1,146 +1,169 @@
 <?php
 
+
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Models\Student;
 use App\Models\ParentModel;
 use Illuminate\Http\Request;
 
 class StudentController extends Controller
 {
-    // 📌 Students list
-    function index()
+    // ✅ Students List
+    public function index()
     {
-        $students = Student::latest()->get();
+        $students = Student::with([
+            'user',
+            'parent',
+            'schoolClass'
+        ])->latest()->get();
+
         return view('pages.students', compact('students'));
     }
 
-    // 📌 View single student
-    function StudentView($id)
+    // ✅ Single Student View
+    public function StudentView($id)
     {
-        $student = Student::with('parent')->findOrFail($id);
+        $student = Student::with([
+            'user',
+            'parent',
+            'schoolClass'
+        ])->findOrFail($id);
+
         return view('main.StudentView', compact('student'));
     }
 
-    // 📌 Add form
-    function AddStudents()
+    // ✅ Add Form
+    public function AddStudents()
     {
         return view('main.addstudent');
     }
 
-    function EditStudent($id)
+    // ✅ Edit Form
+    public function EditStudent($id)
     {
-        $student = Student::with('parent')->findOrFail($id);
+        $student = Student::with([
+            'user',
+            'parent'
+        ])->findOrFail($id);
+
         return view('main.editstudent', compact('student'));
     }
 
-    function update(Request $request, $id)
+    // ✅ Update Student
+    public function update(Request $request, $id)
     {
-        $student = Student::findOrFail($id);
+        $student = Student::with('user')->findOrFail($id);
 
-
-        // ✅ Student update
+        // UPDATE STUDENT TABLE
         $student->update([
-            'name' => $request->name,
             'gender' => $request->gender,
             'dob' => $request->dob,
-            'email' => $request->email,
-            'phone' => $request->phone,
-            'class' => $request->class,
-            'section' => $request->section,
             'admission_date' => $request->admission_date,
             'address' => $request->address,
         ]);
 
+        // UPDATE USERS TABLE
+        $student->user->update([
+            'name' => $request->name,
+            'email' => $request->email,
+            'phone' => $request->phone,
+        ]);
 
-        return redirect()->back()->with('success', 'Student Updated Successfully!');
+        return redirect()->back()
+            ->with('success', 'Student Updated Successfully!');
     }
 
-
-
-    // 🔥 STORE METHOD (MAIN LOGIC)
-
+    // ✅ Store Student
     public function store(Request $request)
     {
+        $request->validate([
+            'name' => 'required',
+            'email' => 'required|email|unique:users,email',
+            'gender' => 'required',
+            'father_name' => 'required',
 
-        try {
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        ]);
 
-            // ✅ VALIDATION
-            $request->validate([
-                'name' => 'required',
-                'gender' => 'required',
-                'dob' => 'nullable|date',
-                'email' => 'nullable|email',
-                'phone' => 'nullable',
-                'class' => 'required',
-                'section' => 'required',
-                'admission_date' => 'nullable|date',
-                'address' => 'nullable',
+        // STUDENT PHOTO
+        $studentPhoto = null;
 
-                // 👇 Parent fields
-                'father_name' => 'required',
-                'mother_name' => 'nullable',
-                'parent_phone' => 'nullable',
-                'parent_email' => 'nullable|email',
-                'occupation' => 'nullable',
-                'religion' => 'nullable',
-            ]);
+        // if ($request->hasFile('photo')) {
+        //     $studentPhoto = $request->file('photo')
+        //         ->store('students', 'public');
+        // }
 
-            // ✅ STUDENT PHOTO
-            $studentPhoto = null;
-            if ($request->hasFile('photo')) {
-                $studentPhoto = $request->file('photo')->store('students', 'public');
-            }
+        $studentPhoto = null;
 
-            // ✅ PARENT PHOTO
-            $parentPhoto = null;
-            if ($request->hasFile('parent_photo')) {
-                $parentPhoto = $request->file('parent_photo')->store('parents', 'public');
-            }
+        if ($request->hasFile('photo')) {
 
-            // 🔥 STEP 1: CREATE PARENT
-            $parent = ParentModel::create([
-                'parent_code' => 'P-' . rand(10000, 99999),
-                'father_name' => $request->father_name,
-                'mother_name' => $request->mother_name,
-                'photo' => $parentPhoto,
-                'occupation' => $request->occupation,
-                'religion' => $request->religion,
-                'email' => $request->parent_email,
-                'phone' => $request->parent_phone,
-                'address' => $request->address,
-                'admission_date' => $request->admission_date,
-            ]);
-
-            // 🔥 STEP 2: CREATE STUDENT
-            Student::create([
-                'name' => $request->name,
-                'gender' => $request->gender,
-                'dob' => $request->dob,
-                'email' => $request->email,
-                'phone' => $request->phone,
-                'class' => $request->class,
-                'section' => $request->section,
-                'photo' => $studentPhoto,
-                'admission_date' => $request->admission_date,
-                'parent_id' => $parent->id,
-                'address' => $request->address,
-            ]);
-
-            // ✅ SUCCESS
-            return redirect()->back()->with('success', 'Student + Parent Added Successfully ✅');
-        } catch (\Exception $e) {
-            dd($e->getMessage());
+            $studentPhoto = $request->file('photo')
+                ->store('students', 'public');
         }
+
+
+        // CREATE STUDENT USER
+        $studentUser = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'phone' => $request->phone,
+            'password' => bcrypt('123456'),
+            'role' => 'student',
+            'photo' => $studentPhoto,
+        ]);
+
+        
+
+        // CREATE PARENT USER
+        $parentUser = User::create([
+            'name' => $request->father_name,
+            'email' => $request->parent_email,
+            'phone' => $request->parent_phone,
+            'password' => bcrypt('123456'),
+            'role' => 'parent',
+        ]);
+
+        // CREATE PARENT
+        $parent = ParentModel::create([
+            'user_id' => $parentUser->id,
+            'father_name' => $request->father_name,
+            'mother_name' => $request->mother_name,
+            'occupation' => $request->occupation,
+            'address' => $request->address,
+        ]);
+
+        // CREATE STUDENT
+        Student::create([
+            'user_id' => $studentUser->id,
+            'parent_id' => $parent->id,
+            'school_class_id' => $request->school_class_id,
+            'roll_number' => 'ST-' . rand(1000, 9999),
+            'gender' => $request->gender,
+            'dob' => $request->dob,
+            'photo' => $studentPhoto,
+            'admission_date' => $request->admission_date,
+            'address' => $request->address,
+        ]);
+
+        return redirect()->back()
+            ->with('success', 'Student Added Successfully ✅');
     }
 
+    // ✅ Delete Student
     public function DeleteStudent($id)
     {
-        $student = Student::destroy($id);
-        if ($student) {
-            return redirect()->back()->with('success', 'Student Delete Successfully ✅');
-        } else {
-            return redirect()->back()->with('success', 'Student Not Delete ✅');
+        $student = Student::findOrFail($id);
+
+        // DELETE USER ALSO
+        if ($student->user) {
+            $student->user->delete();
         }
+
+        $student->delete();
+
+        return redirect()->back()
+            ->with('success', 'Student Deleted Successfully ✅');
     }
 }

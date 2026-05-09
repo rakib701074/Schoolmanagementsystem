@@ -1,72 +1,90 @@
 <?php
 
+
 namespace App\Http\Controllers;
 
-use App\Models\ClassModel;
-use App\Models\Subject;
+use App\Models\User;
 use App\Models\Teacher;
-use App\Models\Timetable;
 use Illuminate\Http\Request;
 
 class TeachersController extends Controller
 {
-    function index()
+    // ✅ Teachers List
+    public function index()
     {
-        $teachers = Teacher::latest()->get();
+        $teachers = Teacher::with('user')
+            ->latest()
+            ->get();
+
         return view('pages.teachers', compact('teachers'));
     }
+
+    // ✅ Single Teacher View
     public function teacherview($id)
     {
-        $teacher = Teacher::with(['classes.timetables.subject'])
-            ->findOrFail($id);
+        $teacher = Teacher::with([
+            'user',
+            'classes.timetables.subject'
+        ])->findOrFail($id);
 
         return view('teachers.teacherview', compact('teacher'));
     }
-    function addteacher()
+
+    // ✅ Add Teacher Form
+    public function addteacher()
     {
         return view('teachers.addteacher');
     }
 
+    // ✅ Store Teacher
     public function teacherstore(Request $request)
     {
-        try {
+        $request->validate([
+            'tname' => 'required',
+            'temail' => 'required|email|unique:users,email',
+            'tgender' => 'required',
+        ]);
 
-            // ✅ VALIDATION
-            $request->validate([
-                'tname' => 'required',
-                'tgender' => 'required',
-                'temail' => 'nullable|email',
-            ]);
+        // PHOTO
+        $teacherPhoto = null;
 
-            // ✅ Teacher PHOTO
-            $teacherPhoto = null;
-            if ($request->hasFile('tphoto')) {
-                $teacherPhoto = $request->file('tphoto')->store('teacher', 'public');
-            }
-
-            // 🔥 STEP 2: CREATE Teacher
-            Teacher::create([
-                'name' => $request->tname,
-                'gender' => $request->tgender,
-                'dob' => $request->tdob,
-                'email' => $request->temail,
-                'phone' => $request->tphone,
-                'salary' => $request->salary, // ✅ FIX
-                'experience' => $request->experience, // ✅ FIX
-                'user_id' => $request->user_id,
-                'photo' => $teacherPhoto,
-                'joining_date' => $request->joining_date ?? now(),
-                'address' => $request->address, // ✅ FIX
-            ]);
-            // ✅ SUCCESS
-            return redirect()->back()->with('success', 'Teacher Added Successfully ✅');
-        } catch (\Exception $e) {
-            dd($e->getMessage());
+        if ($request->hasFile('tphoto')) {
+            $teacherPhoto = $request->file('tphoto')
+                ->store('teachers', 'public');
         }
+
+        // CREATE USER
+        $user = User::create([
+            'name' => $request->tname,
+            'email' => $request->temail,
+            'phone' => $request->tphone,
+            'password' => bcrypt('123456'),
+            'role' => 'teacher',
+        ]);
+
+        // CREATE TEACHER
+        Teacher::create([
+            'user_id' => $user->id,
+            'teacher_code' => 'T-' . rand(1000, 9999),
+            'gender' => $request->tgender,
+            'dob' => $request->tdob,
+            'joining_date' => $request->joining_date ?? now(),
+            'experience' => $request->experience,
+            'salary' => $request->salary,
+            'photo' => $teacherPhoto,
+            'address' => $request->address,
+        ]);
+
+        return redirect()->back()
+            ->with('success', 'Teacher Added Successfully ✅');
     }
 
-    function editteacher()
+    // ✅ Edit Teacher
+    public function editteacher($id)
     {
-        return view('teachers.editteacher');
+        $teacher = Teacher::with('user')
+            ->findOrFail($id);
+
+        return view('teachers.editteacher', compact('teacher'));
     }
 }
